@@ -22,7 +22,7 @@ function Productos() {
   )
 
   return (
-    <Container className="py-4">
+    <Container as="section" className="py-4">
       <h1 className="text-center mb-4">Nuestros Productos</h1>
 
       <Row className="g-3 mb-4">

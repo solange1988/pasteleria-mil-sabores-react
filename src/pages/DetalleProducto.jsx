@@ -15,7 +15,7 @@ function DetalleProducto() {
 
   if (carga.estado === 404) {
     return (
-      <Container className="py-5">
+      <Container as="section" className="py-5">
         <Alert variant="warning">El producto no existe.</Alert>
         <Link to="/productos">&larr; Volver a productos</Link>
       </Container>
@@ -23,7 +23,7 @@ function DetalleProducto() {
   }
 
   return (
-    <Container className="py-4">
+    <Container as="section" className="py-4">
       <Link to="/productos">&larr; Volver a productos</Link>
       <Cargando carga={carga}>{(producto) => <Ficha producto={producto} alAgregar={agregar} />}</Cargando>
     </Container>

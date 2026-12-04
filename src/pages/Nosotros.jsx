@@ -2,7 +2,7 @@ import { Container, Row, Col } from 'react-bootstrap'
 
 function Nosotros() {
   return (
-    <Container className="py-4">
+    <Container as="section" className="py-4">
       <h1 className="text-center">Sobre Nosotros</h1>
       <p className="lh-lg">
         Pastelería Mil Sabores celebra su 50° aniversario como un referente en la repostería

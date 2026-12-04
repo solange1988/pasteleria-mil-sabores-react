@@ -18,7 +18,7 @@ function Contacto() {
   }
 
   return (
-    <Container className="py-5" style={{ maxWidth: 640 }}>
+    <Container as="section" className="py-5" style={{ maxWidth: 640 }}>
       <Card className="shadow-sm border-0 p-4">
         <h1 className="text-center fs-2">Contáctanos</h1>
         <p className="text-center">¿Tienes dudas sobre un pedido o quieres cotizar una torta especial? Escríbenos.</p>

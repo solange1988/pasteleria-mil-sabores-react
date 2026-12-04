@@ -162,6 +162,14 @@ describe('páginas informativas', () => {
     expect((await screen.findAllByRole('button', { name: 'Añadir al carrito' })).length).toBe(4)
   })
 
+  it('<Inicio /> está dividida en secciones <section> con su título (HTML5 semántico)', () => {
+    API_CATALOGO()
+    renderizarPagina(<Inicio />)
+    expect(screen.getByRole('region', { name: '50 años endulzando a Chile' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Productos destacados' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Conoce nuestra historia' })).toBeInTheDocument()
+  })
+
   it('<Nosotros /> muestra la misión y la visión', () => {
     render(<Nosotros />)
     expect(screen.getByRole('heading', { name: /Misión/ })).toBeInTheDocument()

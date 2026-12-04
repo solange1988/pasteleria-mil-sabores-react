@@ -8,7 +8,8 @@ import { puede } from '../auth/permisos.js'
 // - alCerrarSesion: función que se llama al cerrar sesión
 function Encabezado({ cantidadCarrito, usuario, alCerrarSesion }) {
   return (
-    <Navbar expand="lg" className="barra-rosa shadow-sm" sticky="top">
+    // HTML5 semántico: la barra se dibuja como <header> y el menú como <nav>
+    <Navbar as="header" expand="lg" className="barra-rosa shadow-sm" sticky="top">
       <Container>
         <Navbar.Brand as={Link} to="/" className="d-flex align-items-center gap-2 fw-bold">
           <img src="/img/logo.png" alt="Logo Pastelería Mil Sabores" width="50" />
@@ -16,7 +17,7 @@ function Encabezado({ cantidadCarrito, usuario, alCerrarSesion }) {
         </Navbar.Brand>
         <Navbar.Toggle aria-controls="menu-principal" />
         <Navbar.Collapse id="menu-principal">
-          <Nav className="me-auto">
+          <Nav as="nav" className="me-auto" aria-label="Menú principal">
             <Nav.Link as={NavLink} to="/" end>Home</Nav.Link>
             <Nav.Link as={NavLink} to="/productos">Productos</Nav.Link>
             <Nav.Link as={NavLink} to="/categorias">Categorías</Nav.Link>

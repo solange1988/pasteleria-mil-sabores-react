@@ -90,7 +90,7 @@ function Checkout() {
   if (resultado) {
     const { orden } = resultado
     return (
-      <Container className="py-5" style={{ maxWidth: 820 }}>
+      <Container as="section" className="py-5" style={{ maxWidth: 820 }}>
         <Card className="shadow-sm border-0 p-4">
           {resultado.exito ? (
             <h1 className="fs-3 text-success">✔ Se ha realizado la compra. Nro #{orden.numero}</h1>
@@ -118,7 +118,7 @@ function Checkout() {
 
   if (carrito.length === 0) {
     return (
-      <Container className="py-5 text-center">
+      <Container as="section" className="py-5 text-center">
         <p>No hay productos para pagar.</p>
         <Button as={Link} to="/productos" variant="chocolate">Ver productos</Button>
       </Container>
@@ -126,7 +126,7 @@ function Checkout() {
   }
 
   return (
-    <Container className="py-5" style={{ maxWidth: 820 }}>
+    <Container as="section" className="py-5" style={{ maxWidth: 820 }}>
       <Card className="shadow-sm border-0 p-4">
         <div className="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
           <h1 className="fs-3 mb-0">Carrito de compra</h1>

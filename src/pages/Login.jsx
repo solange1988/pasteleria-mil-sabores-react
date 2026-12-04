@@ -39,7 +39,7 @@ function Login() {
   }
 
   return (
-    <Container className="py-5" style={{ maxWidth: 480 }}>
+    <Container as="section" className="py-5" style={{ maxWidth: 480 }}>
       <Card className="shadow-sm border-0 p-4">
         <img src="/img/logo.png" alt="" width="80" className="mx-auto mb-2" />
         <h1 className="text-center fs-2">Iniciar sesión</h1>

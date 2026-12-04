@@ -45,7 +45,7 @@ function Admin() {
   ].filter(Boolean)
 
   return (
-    <Container className="py-4">
+    <Container as="section" className="py-4">
       <h1 className="mb-1">{esVendedor ? 'Panel de vendedor' : 'Panel de administración'}</h1>
       <p className="text-secondary">
         ¡Hola, {usuario.nombre}! <Badge bg="secondary">{usuario.rol}</Badge>

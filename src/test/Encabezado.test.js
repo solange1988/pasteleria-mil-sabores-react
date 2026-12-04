@@ -5,6 +5,14 @@ import TarjetaProducto from '../components/TarjetaProducto.jsx'
 import { renderizarConRouter as render } from './rutas.js'
 
 describe('<Encabezado />', () => {
+  it('usa etiquetas HTML5 semánticas: <header> con un <nav> adentro', () => {
+    const { container } = render(<Encabezado cantidadCarrito={0} usuario={null} alCerrarSesion={() => {}} />)
+    const encabezado = container.querySelector('header')
+    expect(encabezado).not.toBeNull()
+    expect(encabezado.querySelector('nav')).not.toBeNull()
+    expect(screen.getByRole('navigation', { name: 'Menú principal' })).toBeInTheDocument()
+  })
+
   it('sin sesión muestra Iniciar sesión y Registrarse', () => {
     render(<Encabezado cantidadCarrito={0} usuario={null} alCerrarSesion={() => {}} />)
     expect(screen.getByText('Iniciar sesión')).toHaveAttribute('href', '/login')

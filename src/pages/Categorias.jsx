@@ -26,7 +26,7 @@ function VistaCategorias({ productos, slug, alAgregar }) {
   if (slug) {
     const categoria = categorias.find((c) => crearSlug(c) === slug)
     return (
-      <Container className="py-4">
+      <Container as="section" className="py-4">
         <Link to="/categorias">&larr; Todas las categorías</Link>
         {categoria ? (
           <>
@@ -41,7 +41,7 @@ function VistaCategorias({ productos, slug, alAgregar }) {
   }
 
   return (
-    <Container className="py-4">
+    <Container as="section" className="py-4">
       <h1 className="text-center mb-4">Categorías</h1>
       <Row xs={1} sm={2} lg={4} className="g-4">
         {categorias.map((categoria) => {

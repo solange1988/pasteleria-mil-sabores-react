@@ -4,7 +4,7 @@ Tienda en línea hecha con **React + Vite + React-Bootstrap + React Router**, co
 Proyecto de DSY1104 Desarrollo Full Stack II (Evaluaciones Parciales 2 y 3).
 
 - Backend: https://github.com/solange1988/pasteleria-mil-sabores-backend
-- Pruebas: **Jasmine + Karma** con **Testing Library** (233 pruebas, cobertura sobre 91 %)
+- Pruebas: **Jasmine + Karma** con **Testing Library** (235 pruebas, cobertura sobre 91 %)
 
 ---
 
@@ -107,7 +107,7 @@ src/
 
 ## 6. Pruebas
 
-`npm run test:ejecutar` corre 233 pruebas. Las que tocan la API usan `src/test/apiFalsa.js`, que reemplaza el adaptador de axios (la pieza que envía la petición por la red) con un espía de Jasmine que responde como el backend. Así se prueba el camino completo (página → data → cliente → axios con sus interceptores) sin levantar Spring Boot:
+`npm run test:ejecutar` corre 235 pruebas. Las que tocan la API usan `src/test/apiFalsa.js`, que reemplaza el adaptador de axios (la pieza que envía la petición por la red) con un espía de Jasmine que responde como el backend. Así se prueba el camino completo (página → data → cliente → axios con sus interceptores) sin levantar Spring Boot:
 
 - Cliente de la API: URL versionada, token en el encabezado, errores, renovación del token y sesión expirada.
 - Sesión y permisos: persistencia en localStorage, roles y página inicial de cada rol.

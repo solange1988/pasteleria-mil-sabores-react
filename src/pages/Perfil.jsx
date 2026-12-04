@@ -57,7 +57,7 @@ function Perfil() {
   const { porcentaje, motivo } = descuentoDe(usuario)
 
   return (
-    <Container className="py-4">
+    <Container as="section" className="py-4">
       <h1 className="mb-4">Mi perfil</h1>
       <Row className="g-4">
         <Col lg={5}>

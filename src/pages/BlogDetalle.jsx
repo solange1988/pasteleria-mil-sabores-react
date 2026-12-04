@@ -7,7 +7,7 @@ function BlogDetalle() {
   const blog = blogs.find((b) => b.id === Number(id))
 
   return (
-    <Container className="py-4" style={{ maxWidth: 820 }}>
+    <Container as="section" className="py-4" style={{ maxWidth: 820 }}>
       <Link to="/blogs">&larr; Volver a Blogs</Link>
       {blog ? (
         <article className="mt-3">

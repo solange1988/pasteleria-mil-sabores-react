@@ -58,7 +58,7 @@ function Registro() {
   }
 
   return (
-    <Container className="py-5" style={{ maxWidth: 640 }}>
+    <Container as="section" className="py-5" style={{ maxWidth: 640 }}>
       <Card className="shadow-sm border-0 p-4">
         <h1 className="text-center fs-2">Crear cuenta</h1>
         {resultado?.ok && (

@@ -12,7 +12,7 @@ function Ofertas() {
   const carga = useCarga(listarOfertas, [])
 
   return (
-    <Container className="py-4">
+    <Container as="section" className="py-4">
       <h1 className="text-center mb-2">Ofertas</h1>
       <Cargando carga={carga}>{(ofertas) => <ListaOfertas ofertas={ofertas} alAgregar={agregar} />}</Cargando>
     </Container>

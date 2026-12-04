@@ -4,7 +4,7 @@ import blogs from '../data/blogs.js'
 
 function Blogs() {
   return (
-    <Container className="py-4">
+    <Container as="section" className="py-4">
       <h1 className="text-center mb-4">Noticias Importantes</h1>
       {blogs.map((blog, i) => (
         <Row key={blog.id} as="article" className="align-items-center g-4 py-4">

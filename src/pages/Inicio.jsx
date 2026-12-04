@@ -15,9 +15,10 @@ function Inicio() {
 
   return (
     <Container>
-      <Row className="align-items-center py-5 g-4">
+      {/* Portada */}
+      <Row as="section" className="align-items-center py-5 g-4" aria-labelledby="titulo-portada">
         <Col lg={6}>
-          <h1 className="mb-3">50 años endulzando a Chile</h1>
+          <h1 id="titulo-portada" className="mb-3">50 años endulzando a Chile</h1>
           <p className="lh-lg">
             Pastelería Mil Sabores celebra su 50° aniversario como referente de la repostería
             chilena. Famosos por participar en el récord Guinness de la torta más grande del
@@ -31,23 +32,27 @@ function Inicio() {
         </Col>
       </Row>
 
-      <h2 className="text-center mb-4">Productos destacados</h2>
-      <Cargando carga={carga}>
-        {(productos) => (
-          <Catalogo productos={productos.filter((p) => IDS_DESTACADOS.includes(p.id))} alAgregar={agregar} />
-        )}
-      </Cargando>
+      <section aria-labelledby="titulo-destacados">
+        <h2 id="titulo-destacados" className="text-center mb-4">Productos destacados</h2>
+        <Cargando carga={carga}>
+          {(productos) => (
+            <Catalogo productos={productos.filter((p) => IDS_DESTACADOS.includes(p.id))} alAgregar={agregar} />
+          )}
+        </Cargando>
+      </section>
 
-      <h2 className="text-center mt-5 mb-4">Conoce nuestra historia</h2>
-      <div className="mx-auto" style={{ maxWidth: 720 }}>
-        <Ratio aspectRatio="16x9">
-          <iframe
-            src="https://www.youtube.com/embed/xvH8Ap_II3A"
-            title="Historia Pastelería Mil Sabores"
-            allowFullScreen
-          />
-        </Ratio>
-      </div>
+      <section aria-labelledby="titulo-historia">
+        <h2 id="titulo-historia" className="text-center mt-5 mb-4">Conoce nuestra historia</h2>
+        <div className="mx-auto" style={{ maxWidth: 720 }}>
+          <Ratio aspectRatio="16x9">
+            <iframe
+              src="https://www.youtube.com/embed/xvH8Ap_II3A"
+              title="Historia Pastelería Mil Sabores"
+              allowFullScreen
+            />
+          </Ratio>
+        </div>
+      </section>
     </Container>
   )
 }

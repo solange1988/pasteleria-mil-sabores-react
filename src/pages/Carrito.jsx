@@ -12,7 +12,7 @@ function Carrito() {
   const { usuario } = useSesion()
   if (carrito.length === 0) {
     return (
-      <Container className="py-5 text-center">
+      <Container as="section" className="py-5 text-center">
         <h1>Mi Carrito de Compras</h1>
         <p>Tu carrito está vacío por el momento.</p>
         <Button as={Link} to="/productos" variant="chocolate">Ver productos</Button>
@@ -23,7 +23,7 @@ function Carrito() {
   const totales = calcularTotales(carrito, usuario)
 
   return (
-    <Container className="py-4">
+    <Container as="section" className="py-4">
       <h1 className="mb-4">Mi Carrito de Compras</h1>
       <TablaCarrito carrito={carrito} alCambiarCantidad={cambiarCantidad} alQuitar={quitar} />
       <div className="d-flex flex-wrap justify-content-end align-items-center gap-3">
