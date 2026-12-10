@@ -32,6 +32,45 @@ export function validarNombreCompleto(valor) {
   return OK
 }
 
+// RUN chileno con dígito verificador (algoritmo módulo 11). Acepta 12.345.678-5, 12345678-5 o 123456785.
+export function digitoVerificadorRun(cuerpo) {
+  let suma = 0
+  let factor = 2
+  for (let i = cuerpo.length - 1; i >= 0; i--) {
+    suma += Number(cuerpo[i]) * factor
+    factor = factor === 7 ? 2 : factor + 1
+  }
+  const resultado = 11 - (suma % 11)
+  if (resultado === 11) return '0'
+  if (resultado === 10) return 'K'
+  return String(resultado)
+}
+
+export function validarRun(valor) {
+  const limpio = String(valor).replace(/[.\s]/g, '').toUpperCase()
+  if (limpio === '') return error('El RUN es obligatorio')
+  const partes = limpio.match(/^(\d{7,8})-?([\dK])$/)
+  if (!partes) return error('Formato no válido. Ejemplo: 12345678-5')
+  if (digitoVerificadorRun(partes[1]) !== partes[2]) return error('El dígito verificador no corresponde a este RUN')
+  return OK
+}
+
+export function validarApellidos(valor) {
+  const texto = valor.trim()
+  if (texto === '') return error('Los apellidos son obligatorios')
+  if (texto.length > 100) return error('Máximo 100 caracteres')
+  if (!SOLO_LETRAS.test(texto)) return error('Solo se permiten letras y espacios')
+  return OK
+}
+
+export function validarDireccion(valor) {
+  const texto = valor.trim()
+  if (texto === '') return error('La dirección es obligatoria')
+  if (texto.length < 5) return error('Escribe la calle y el número')
+  if (texto.length > 200) return error('Máximo 200 caracteres')
+  return OK
+}
+
 export function validarConfirmacion(valor, original, campo) {
   if (valor.trim() === '') return error(`Debes confirmar tu ${campo}`)
   if (valor.trim() !== original.trim()) return error(`Los valores de ${campo} no coinciden`)
@@ -73,6 +112,14 @@ export function validarNumeroPositivo(valor) {
   if (String(valor).trim() === '') return error('Este campo es obligatorio')
   const numero = Number(valor)
   if (!Number.isInteger(numero) || numero < 0) return error('Debe ser un número entero mayor o igual a 0')
+  return OK
+}
+
+// Código del producto: 3 a 20 letras, números o guiones (por ejemplo TC001)
+export function validarCodigoProducto(valor) {
+  const texto = String(valor).trim()
+  if (texto === '') return error('El código es obligatorio')
+  if (!/^[A-Za-z0-9-]{3,20}$/.test(texto)) return error('De 3 a 20 letras, números o guiones (ej: TC001)')
   return OK
 }
 

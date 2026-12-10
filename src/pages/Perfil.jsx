@@ -9,11 +9,21 @@ import useCarga from '../hooks/useCarga.js'
 import { actualizarPerfil } from '../data/usuarios.js'
 import { listarMisOrdenes } from '../data/ordenes.js'
 import { descuentoDe } from '../utils/descuentos.js'
-import { validarNombreCompleto, validarFechaNacimiento, validarCodigoPromocional } from '../utils/validaciones.js'
+import {
+  validarRun,
+  validarNombreCompleto,
+  validarApellidos,
+  validarDireccion,
+  validarFechaNacimiento,
+  validarCodigoPromocional,
+} from '../utils/validaciones.js'
 import { useSesion } from '../context/SesionContext.jsx'
 
 const VALIDADORES = {
+  run: validarRun,
   nombre: validarNombreCompleto,
+  apellidos: validarApellidos,
+  direccion: validarDireccion,
   fechaNacimiento: validarFechaNacimiento,
   codigo: validarCodigoPromocional,
 }
@@ -25,7 +35,10 @@ function Perfil() {
   const { usuario, actualizarUsuario } = useSesion()
   const form = useFormulario(
     {
+      run: usuario?.run ?? '',
       nombre: usuario?.nombre ?? '',
+      apellidos: usuario?.apellidos ?? '',
+      direccion: usuario?.direccion ?? '',
       fechaNacimiento: usuario?.fechaNacimiento ?? '',
       codigo: usuario?.codigo ?? '',
       telefono: usuario?.telefono ?? '',
@@ -49,6 +62,7 @@ function Perfil() {
       actualizarUsuario(await actualizarPerfil(form.valores))
       setGuardado(true)
     } catch (e) {
+      form.mostrarErrores(e.campos)
       setError(e.message)
     }
   }
@@ -66,11 +80,14 @@ function Perfil() {
             {error && <Alert variant="danger">{error}</Alert>}
             <p className="mb-3"><strong>Correo:</strong> {usuario.correo}</p>
             <Form noValidate onSubmit={enviar}>
-              <CampoTexto etiqueta="Nombre completo" name="nombre" form={form} autoComplete="name" />
+              <CampoTexto etiqueta="RUN" name="run" form={form} placeholder="Ej: 12345678-5" />
+              <CampoTexto etiqueta="Nombre" name="nombre" form={form} autoComplete="given-name" />
+              <CampoTexto etiqueta="Apellidos" name="apellidos" form={form} autoComplete="family-name" />
               <CampoTexto etiqueta="Fecha de nacimiento" name="fechaNacimiento" type="date" form={form} />
               <CampoTexto etiqueta="Código promocional (opcional)" name="codigo" form={form} />
               <CampoTexto etiqueta="Teléfono (opcional)" name="telefono" type="tel" form={form} autoComplete="tel" />
               <CamposRegion form={form} />
+              <CampoTexto etiqueta="Dirección" name="direccion" form={form} autoComplete="street-address" />
               <Button type="submit" variant="chocolate" className="w-100">Guardar cambios</Button>
             </Form>
           </Card>

@@ -5,12 +5,12 @@ import useCarga from '../hooks/useCarga.js'
 import { obtenerProducto } from '../data/productos.js'
 import formatearPrecio, { porcentajeOferta } from '../utils/formato.js'
 import { precioVigente } from '../utils/carrito.js'
-import { useCarrito } from '../context/CarritoContext.jsx'
+import { useAgregarAlCarrito } from '../context/CarritoContext.jsx'
 
 // Ruta /producto/:id → GET /api/v1/productos/{id}. Si el backend responde 404, el producto no existe.
 function DetalleProducto() {
   const { id } = useParams() // el :id de la URL
-  const { agregar } = useCarrito()
+  const agregar = useAgregarAlCarrito() // undefined si es Vendedor
   const carga = useCarga(() => obtenerProducto(id), [id])
 
   if (carga.estado === 404) {
@@ -52,9 +52,11 @@ function Ficha({ producto, alAgregar }) {
           <p className={agotado ? 'text-danger' : 'text-success'}>
             {agotado ? 'Sin stock' : `Stock disponible: ${producto.stock}`}
           </p>
-          <Button variant="chocolate" size="lg" disabled={agotado} onClick={() => alAgregar(producto)}>
-            Añadir al carrito
-          </Button>
+          {alAgregar && (
+            <Button variant="chocolate" size="lg" disabled={agotado} onClick={() => alAgregar(producto)}>
+              Añadir al carrito
+            </Button>
+          )}
         </Col>
       </Row>
     </>

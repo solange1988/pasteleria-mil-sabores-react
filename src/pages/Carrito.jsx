@@ -1,15 +1,26 @@
 import { Link } from 'react-router-dom'
-import { Container, Button } from 'react-bootstrap'
+import { Container, Button, Alert } from 'react-bootstrap'
 import TablaCarrito from '../components/TablaCarrito.jsx'
 import { calcularTotales } from '../utils/descuentos.js'
 import formatearPrecio from '../utils/formato.js'
 import { useCarrito } from '../context/CarritoContext.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
+import { puedeComprar } from '../auth/permisos.js'
 
 // El carrito y sus acciones vienen del contexto. Si hay sesión iniciada se aplican los descuentos del usuario.
 function Carrito() {
   const { carrito, cambiarCantidad, quitar, vaciar } = useCarrito()
   const { usuario } = useSesion()
+  if (!puedeComprar(usuario)) {
+    return (
+      <Container as="section" className="py-5 text-center">
+        <h1>Compras no disponibles</h1>
+        <Alert variant="info" className="d-inline-block">
+          El vendedor solo consulta productos y órdenes; no puede comprar.
+        </Alert>
+      </Container>
+    )
+  }
   if (carrito.length === 0) {
     return (
       <Container as="section" className="py-5 text-center">

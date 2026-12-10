@@ -6,7 +6,10 @@ import useFormulario from '../hooks/useFormulario.js'
 import { registrarUsuario } from '../data/usuarios.js'
 import { descuentoDe } from '../utils/descuentos.js'
 import {
+  validarRun,
   validarNombreCompleto,
+  validarApellidos,
+  validarDireccion,
   validarCorreoPermitido,
   validarConfirmacion,
   validarContrasena,
@@ -15,19 +18,22 @@ import {
 } from '../utils/validaciones.js'
 
 const INICIAL = {
-  nombre: '', correo: '', confirmarCorreo: '', contrasena: '', confirmarContrasena: '',
-  fechaNacimiento: '', codigo: '', telefono: '', region: '', comuna: '',
+  run: '', nombre: '', apellidos: '', correo: '', confirmarCorreo: '', contrasena: '', confirmarContrasena: '',
+  fechaNacimiento: '', codigo: '', telefono: '', region: '', comuna: '', direccion: '',
 }
 
 // El segundo parámetro "todos" permite comparar con otro campo del formulario
 const VALIDADORES = {
+  run: validarRun,
   nombre: validarNombreCompleto,
+  apellidos: validarApellidos,
   correo: validarCorreoPermitido,
   confirmarCorreo: (valor, todos) => validarConfirmacion(valor, todos.correo, 'correo'),
   contrasena: validarContrasena,
   confirmarContrasena: (valor, todos) => validarConfirmacion(valor, todos.contrasena, 'contraseña'),
   fechaNacimiento: validarFechaNacimiento,
   codigo: validarCodigoPromocional,
+  direccion: validarDireccion,
 }
 
 function Registro() {
@@ -51,6 +57,8 @@ function Registro() {
       setResultado({ ok: true, descuento: descuentoDe(respuesta.usuario) })
       form.reiniciar()
     } catch (error) {
+      // 400 con errores por campo: se muestran junto a cada campo; otros errores, arriba del formulario
+      form.mostrarErrores(error.campos)
       setResultado({ ok: false, mensaje: error.message })
     } finally {
       setEnviando(false)
@@ -69,7 +77,9 @@ function Registro() {
         )}
         {resultado && !resultado.ok && <Alert variant="danger">{resultado.mensaje}</Alert>}
         <Form noValidate onSubmit={enviar}>
-          <CampoTexto etiqueta="Nombre completo" name="nombre" form={form} autoComplete="name" />
+          <CampoTexto etiqueta="RUN" name="run" form={form} placeholder="Ej: 12345678-5" />
+          <CampoTexto etiqueta="Nombre" name="nombre" form={form} autoComplete="given-name" />
+          <CampoTexto etiqueta="Apellidos" name="apellidos" form={form} autoComplete="family-name" />
           <CampoTexto etiqueta="Correo electrónico" name="correo" type="email" form={form} autoComplete="email" />
           <CampoTexto etiqueta="Confirmar correo" name="confirmarCorreo" type="email" form={form} />
           <CampoTexto etiqueta="Contraseña" name="contrasena" type="password" form={form} autoComplete="new-password" />
@@ -78,6 +88,7 @@ function Registro() {
           <CampoTexto etiqueta="Código promocional (opcional)" name="codigo" form={form} placeholder="Ej: FELICES50" />
           <CampoTexto etiqueta="Teléfono (opcional)" name="telefono" type="tel" form={form} autoComplete="tel" />
           <CamposRegion form={form} />
+          <CampoTexto etiqueta="Dirección" name="direccion" form={form} autoComplete="street-address" placeholder="Calle y número" />
           <Button type="submit" variant="chocolate" className="w-100" disabled={enviando}>
             {enviando ? 'Registrando...' : 'Registrar'}
           </Button>

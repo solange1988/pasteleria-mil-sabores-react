@@ -13,6 +13,10 @@ export const iniciarSesion = (correo, contrasena) =>
 export const registrarUsuario = (datos) =>
   api('/auth/registro', { metodo: 'POST', cuerpo: { ...datos, correo: datos.correo.trim() }, conToken: false })
 
+// Cerrar sesión: el backend revoca el token de renovación para que no se pueda volver a usar (204)
+export const cerrarSesionServidor = (tokenRenovacion) =>
+  api('/auth/salir', { metodo: 'POST', cuerpo: { tokenRenovacion }, conToken: false })
+
 // ---------- Con sesión: el propio usuario ----------
 export const obtenerPerfil = () => api('/usuarios/perfil')
 export const actualizarPerfil = (datos) => api('/usuarios/perfil', { metodo: 'PUT', cuerpo: datos })

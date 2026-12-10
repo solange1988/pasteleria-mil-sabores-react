@@ -40,10 +40,15 @@ export default function useFormulario(valoresIniciales, validadores) {
     return Object.keys(nuevos).length === 0
   }
 
+  // Muestra junto a cada campo los errores que devolvió el backend (400 con { campo: mensaje })
+  function mostrarErrores(campos = {}) {
+    setErrores((anteriores) => ({ ...anteriores, ...campos }))
+  }
+
   function reiniciar(nuevosValores = valoresIniciales) {
     setValores(nuevosValores)
     setErrores({})
   }
 
-  return { valores, errores, cambiar, alSalir, validarTodo, reiniciar, setValores }
+  return { valores, errores, cambiar, alSalir, validarTodo, reiniciar, setValores, mostrarErrores }
 }

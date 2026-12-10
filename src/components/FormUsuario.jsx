@@ -3,10 +3,24 @@ import { Card, Form, Button, Row, Col, Alert } from 'react-bootstrap'
 import CampoTexto from './CampoTexto.jsx'
 import useFormulario from '../hooks/useFormulario.js'
 import { ROLES } from '../data/usuarios.js'
-import { validarNombreCompleto, validarCorreoPermitido, validarContrasena } from '../utils/validaciones.js'
+import {
+  validarRun,
+  validarNombreCompleto,
+  validarApellidos,
+  validarDireccion,
+  validarCorreoPermitido,
+  validarContrasena,
+} from '../utils/validaciones.js'
 
-const VACIO = { nombre: '', correo: '', contrasena: '', rol: 'Vendedor' }
-const VALIDADORES = { nombre: validarNombreCompleto, correo: validarCorreoPermitido, contrasena: validarContrasena }
+const VACIO = { run: '', nombre: '', apellidos: '', correo: '', contrasena: '', rol: 'Vendedor', direccion: '' }
+const VALIDADORES = {
+  run: validarRun,
+  nombre: validarNombreCompleto,
+  apellidos: validarApellidos,
+  correo: validarCorreoPermitido,
+  contrasena: validarContrasena,
+  direccion: validarDireccion,
+}
 
 // El administrador crea cuentas con cualquier rol (por ejemplo, un Vendedor).
 // Prop alCrear(datos): promesa que llama a la API; si falla, se muestra el mensaje del backend.
@@ -23,6 +37,7 @@ function FormUsuario({ alCrear }) {
       setMensaje({ tipo: 'success', texto: `Usuario ${form.valores.correo} creado como ${form.valores.rol}.` })
       form.reiniciar()
     } catch (error) {
+      form.mostrarErrores(error.campos)
       setMensaje({ tipo: 'danger', texto: error.message })
     }
   }
@@ -33,9 +48,12 @@ function FormUsuario({ alCrear }) {
       {mensaje && <Alert variant={mensaje.tipo}>{mensaje.texto}</Alert>}
       <Form noValidate onSubmit={enviar}>
         <Row className="g-2 align-items-start">
+          <Col md={3}><CampoTexto etiqueta="RUN" name="run" id="usuario-run" form={form} placeholder="12345678-5" /></Col>
           <Col md={3}><CampoTexto etiqueta="Nombre" name="nombre" id="usuario-nombre" form={form} /></Col>
+          <Col md={3}><CampoTexto etiqueta="Apellidos" name="apellidos" id="usuario-apellidos" form={form} /></Col>
           <Col md={3}><CampoTexto etiqueta="Correo" name="correo" id="usuario-correo" type="email" form={form} /></Col>
-          <Col md={2}><CampoTexto etiqueta="Contraseña" name="contrasena" id="usuario-contrasena" type="password" form={form} autoComplete="new-password" /></Col>
+          <Col md={5}><CampoTexto etiqueta="Dirección" name="direccion" id="usuario-direccion" form={form} /></Col>
+          <Col md={3}><CampoTexto etiqueta="Contraseña" name="contrasena" id="usuario-contrasena" type="password" form={form} autoComplete="new-password" /></Col>
           <Col md={2}>
             <Form.Group className="mb-3" controlId="rol-nuevo">
               <Form.Label>Rol</Form.Label>

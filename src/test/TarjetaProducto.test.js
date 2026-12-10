@@ -32,4 +32,14 @@ describe('<TarjetaProducto />', () => {
     expect(screen.getByText('Sin stock')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Añadir al carrito' })).toBeDisabled()
   })
+
+  it('es un <article> (contenido independiente, HTML5 semántico)', () => {
+    const { container } = render(<TarjetaProducto producto={MOUSSE} alAgregar={jasmine.createSpy()} />)
+    expect(container.querySelector('article')).not.toBeNull()
+  })
+
+  it('sin alAgregar (por ejemplo, para el Vendedor) no muestra el botón de compra', () => {
+    render(<TarjetaProducto producto={MOUSSE} />)
+    expect(screen.queryByRole('button', { name: 'Añadir al carrito' })).toBeNull()
+  })
 })

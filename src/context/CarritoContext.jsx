@@ -8,6 +8,8 @@
 // Las operaciones (agregar, quitar, etc.) son funciones puras de utils/carrito.js, probadas aparte.
 import { createContext, useContext, useEffect, useState } from 'react'
 import { agregarAlCarrito, quitarDelCarrito, cambiarCantidad as cambiarCantidadEn, contarUnidades } from '../utils/carrito.js'
+import { puedeComprar } from '../auth/permisos.js'
+import { useSesion } from './SesionContext.jsx'
 
 export const CLAVE_CARRITO = 'pms_carrito'
 
@@ -44,4 +46,13 @@ export function useCarrito() {
   const carrito = useContext(CarritoContext)
   if (!carrito) throw new Error('useCarrito debe usarse dentro de <CarritoProvider>')
   return carrito
+}
+
+// Función para el botón "Añadir al carrito" de las páginas de productos.
+// Devuelve undefined si el usuario no puede comprar (Vendedor): así el botón no se muestra.
+// eslint-disable-next-line react/only-export-components -- hook del mismo contexto
+export function useAgregarAlCarrito() {
+  const { agregar } = useCarrito()
+  const { usuario } = useSesion()
+  return puedeComprar(usuario) ? agregar : undefined
 }

@@ -3,8 +3,7 @@
 // pero ahora son asíncronas (devuelven una promesa).
 import { api } from '../api/cliente.js'
 
-// Stock igual o menor a este número se considera crítico (el mismo umbral que usa el backend)
-export const STOCK_CRITICO = 5
+// Cada producto trae su código, su stock crítico propio y "critico" (true si stock <= stockCritico)
 
 // ---------- Lectura (pública) ----------
 export const listarProductos = () => api('/productos')

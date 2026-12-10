@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Checkout from '../pages/Checkout.jsx'
-import { simularApi, simularSinConexion, responder, boletaPrueba, conSesion, CLIENTE } from './apiFalsa.js'
+import { simularApi, simularSinConexion, responder, boletaPrueba, conSesion, CLIENTE, VENDEDOR } from './apiFalsa.js'
 import { renderizarPagina, ponerCarrito, leerCarritoGuardado } from './rutas.js'
 
 // El carrito y la sesión vienen de los contextos: se dejan guardados antes de abrir la página
@@ -101,14 +101,32 @@ describe('<Checkout /> (POST /api/v1/boletas)', () => {
     expect(leerCarritoGuardado().length).toBe(1)
   })
 
-  it('con sesión iniciada completa nombre y correo automáticamente', () => {
-    const cliente = { ...CLIENTE, nombre: 'Ana Pérez Soto', correo: 'ana@duoc.cl' }
+  it('con sesión iniciada completa nombre, apellidos, correo y dirección automáticamente', () => {
+    const cliente = { ...CLIENTE, nombre: 'Ana', apellidos: 'Pérez Soto', correo: 'ana@duoc.cl', direccion: 'Serrano 333' }
     conSesion(cliente)
     simularApi({ 'GET /usuarios/perfil': cliente })
     abrirCheckout(carritoCon())
     expect(screen.getByLabelText('Nombre')).toHaveValue('Ana')
     expect(screen.getByLabelText('Apellidos')).toHaveValue('Pérez Soto')
     expect(screen.getByLabelText('Correo')).toHaveValue('ana@duoc.cl')
+    expect(screen.getByLabelText('Calle')).toHaveValue('Serrano 333')
+  })
+
+  it('una cuenta antigua sin apellidos separa el nombre completo', () => {
+    const cliente = { ...CLIENTE, nombre: 'Ana Pérez Soto', apellidos: '', direccion: '' }
+    conSesion(cliente)
+    simularApi({ 'GET /usuarios/perfil': cliente })
+    abrirCheckout(carritoCon())
+    expect(screen.getByLabelText('Nombre')).toHaveValue('Ana')
+    expect(screen.getByLabelText('Apellidos')).toHaveValue('Pérez Soto')
+  })
+
+  it('el vendedor no puede comprar: ve un aviso en vez del formulario', () => {
+    conSesion(VENDEDOR)
+    simularApi({ 'GET /usuarios/perfil': VENDEDOR })
+    abrirCheckout(carritoCon())
+    expect(screen.getByText(/no puede comprar/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Pagar/ })).toBeNull()
   })
 
   it('con sesión envía el token y muestra el descuento que aplicó el backend', async () => {

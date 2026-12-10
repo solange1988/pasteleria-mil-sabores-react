@@ -43,15 +43,20 @@ describe('<AdminProductos /> (CRUD contra la API)', () => {
     render(<AdminProductos />)
     await screen.findByText('Mousse de Chocolate')
 
+    await usuario.type(screen.getByLabelText('Código'), 'PI003')
     await usuario.type(screen.getByLabelText('Nombre'), 'Panna Cotta')
     await usuario.type(screen.getByLabelText('Categoría'), 'Postres Individuales')
     await usuario.type(screen.getByLabelText('Precio'), '5200')
     await usuario.type(screen.getByLabelText('Stock'), '12')
+    await usuario.type(screen.getByLabelText('Descripción'), 'Postre italiano de crema')
     await usuario.click(screen.getByRole('button', { name: 'Crear producto' }))
 
     expect(await screen.findByText('Panna Cotta')).toBeInTheDocument()
     const post = llamadas.find((l) => l.metodo === 'POST')
-    expect(post.cuerpo).toEqual(jasmine.objectContaining({ nombre: 'Panna Cotta', precio: 5200, stock: 12, precioOferta: 0 }))
+    expect(post.cuerpo).toEqual(jasmine.objectContaining({
+      codigo: 'PI003', nombre: 'Panna Cotta', precio: 5200, stock: 12, stockCritico: 5, precioOferta: 0,
+      descripcion: 'Postre italiano de crema',
+    }))
     expect(post.autorizacion).toBe('Bearer token-acceso')
   })
 
@@ -108,15 +113,41 @@ describe('<AdminProductos /> (CRUD contra la API)', () => {
     expect(screen.getByRole('button', { name: 'Crear producto' })).toBeInTheDocument()
   })
 
-  it('ELIMINAR: envía DELETE /productos/5 y quita la fila', async () => {
-    backendProductos()
+  it('ELIMINAR: pide confirmación, envía DELETE /productos/5 y quita la fila', async () => {
+    const { llamadas } = backendProductos()
     const usuario = userEvent.setup()
     render(<AdminProductos />)
     const fila = (await screen.findByText('Mousse de Chocolate')).closest('tr')
 
-    await usuario.click(within(fila).getByRole('button', { name: 'Eliminar' }))
+    await usuario.click(within(fila).getByRole('button', { name: /Eliminar/ }))
+    // Pide confirmación antes de llamar a DELETE
+    expect(llamadas.some((l) => l.metodo === 'DELETE')).toBeFalse()
+    expect(screen.getByRole('dialog')).toHaveTextContent('Mousse de Chocolate (PI001)')
+    await usuario.click(screen.getByRole('button', { name: 'Sí, eliminar' }))
 
     await waitFor(() => expect(screen.queryByText('Mousse de Chocolate')).toBeNull())
+    expect(llamadas.find((l) => l.metodo === 'DELETE').ruta).toBe('/productos/5')
+  })
+
+  it('ELIMINAR y Cancelar en la confirmación: no llama a DELETE', async () => {
+    const { llamadas } = backendProductos()
+    const usuario = userEvent.setup()
+    render(<AdminProductos />)
+    const fila = (await screen.findByText('Mousse de Chocolate')).closest('tr')
+    await usuario.click(within(fila).getByRole('button', { name: /Eliminar/ }))
+    await usuario.click(screen.getByRole('button', { name: 'Cancelar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(llamadas.some((l) => l.metodo === 'DELETE')).toBeFalse()
+    expect(screen.getByText('Mousse de Chocolate')).toBeInTheDocument()
+  })
+
+  it('cada producto muestra su código y se marca el que está en su stock crítico', async () => {
+    backendProductos()
+    render(<AdminProductos />)
+    const fila = (await screen.findByText('Cheesecake Sin Azúcar')).closest('tr')
+    expect(within(fila).getByText('PSA002')).toBeInTheDocument()
+    expect(fila).toHaveClass('table-warning') // stock 0 <= stock crítico 2
+    expect((await screen.findByText('Mousse de Chocolate')).closest('tr')).not.toHaveClass('table-warning')
   })
 
   it('si el backend rechaza la eliminación, muestra su mensaje', async () => {
@@ -125,7 +156,8 @@ describe('<AdminProductos /> (CRUD contra la API)', () => {
     render(<AdminProductos />)
     const fila = (await screen.findByText('Torta Cuadrada de Chocolate')).closest('tr')
 
-    await usuario.click(within(fila).getByRole('button', { name: 'Eliminar' }))
+    await usuario.click(within(fila).getByRole('button', { name: /Eliminar/ }))
+    await usuario.click(screen.getByRole('button', { name: 'Sí, eliminar' }))
 
     expect(await screen.findByText(/el producto aparece en boletas/)).toBeInTheDocument()
     expect(screen.getByText('Torta Cuadrada de Chocolate')).toBeInTheDocument()

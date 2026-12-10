@@ -4,7 +4,7 @@ Tienda en línea hecha con **React + Vite + React-Bootstrap + React Router**, co
 Proyecto de DSY1104 Desarrollo Full Stack II (Evaluaciones Parciales 2 y 3).
 
 - Backend: https://github.com/solange1988/pasteleria-mil-sabores-backend
-- Pruebas: **Jasmine + Karma** con **Testing Library** (235 pruebas, cobertura sobre 91 %)
+- Pruebas: **Jasmine + Karma** con **Testing Library** (253 pruebas, cobertura sobre 90 %)
 
 ---
 
@@ -24,7 +24,7 @@ Si el backend está en otra dirección, copia `.env.example` como `.env` y cambi
 | Rol | Correo | Contraseña | Qué ve |
 |---|---|---|---|
 | Administrador | admin@duoc.cl | admin123 | Tienda + panel completo (productos, stock, órdenes, usuarios, reportes) |
-| Vendedor | vendedor@duoc.cl | vende123 | Tienda + «Panel vendedor»: productos y órdenes, solo lectura |
+| Vendedor | vendedor@duoc.cl | vende123 | Tienda sin carrito (no compra) + «Panel vendedor»: productos y órdenes, solo lectura |
 | Cliente | cliente@gmail.com | cliente123 | Solo la tienda y su perfil |
 
 ## 2. Comandos
@@ -82,7 +82,7 @@ context/SesionContext.jsx → auth/sesion.js (localStorage)     auth/permisos.js
 |---|---|---|
 | Visitante | Tienda | Pide iniciar sesión |
 | Cliente | Tienda + Perfil | «No tienes permisos para ver esta página» |
-| Vendedor | + «Panel vendedor» | Pestañas **Productos** (solo lectura, «Ver detalle») y **Órdenes** (lista + detalle, sin cambiar estado) |
+| Vendedor | + «Panel vendedor», sin carrito ni «Añadir al carrito» | Pestañas **Productos** (solo lectura, «Ver detalle») y **Órdenes** (lista + detalle, sin cambiar estado) |
 | Administrador | + «Admin» | Productos (CRUD), Stock crítico, Órdenes (cambiar estado), Usuarios (crear, cambiar rol, eliminar), Reportes |
 
 El frontend solo decide qué se **muestra**; la seguridad real está en el backend, que responde 401/403 si falta el token o el rol.
@@ -107,7 +107,7 @@ src/
 
 ## 6. Pruebas
 
-`npm run test:ejecutar` corre 235 pruebas. Las que tocan la API usan `src/test/apiFalsa.js`, que reemplaza el adaptador de axios (la pieza que envía la petición por la red) con un espía de Jasmine que responde como el backend. Así se prueba el camino completo (página → data → cliente → axios con sus interceptores) sin levantar Spring Boot:
+`npm run test:ejecutar` corre 253 pruebas. Las que tocan la API usan `src/test/apiFalsa.js`, que reemplaza el adaptador de axios (la pieza que envía la petición por la red) con un espía de Jasmine que responde como el backend. Así se prueba el camino completo (página → data → cliente → axios con sus interceptores) sin levantar Spring Boot:
 
 - Cliente de la API: URL versionada, token en el encabezado, errores, renovación del token y sesión expirada.
 - Sesión y permisos: persistencia en localStorage, roles y página inicial de cada rol.

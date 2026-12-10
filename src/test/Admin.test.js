@@ -47,12 +47,17 @@ describe('<Admin /> como Administrador (acceso total)', () => {
     await screen.findByText('vendedor@duoc.cl')
     // se busca dentro de la pestaña Usuarios (la de Productos puede seguir en pantalla durante la animación)
     const pestana = within(screen.getByRole('tabpanel', { name: 'Usuarios' }))
-    await u.type(pestana.getByLabelText('Nombre'), 'Pedro Soto')
+    await u.type(pestana.getByLabelText('RUN'), '22222222-2')
+    await u.type(pestana.getByLabelText('Nombre'), 'Pedro')
+    await u.type(pestana.getByLabelText('Apellidos'), 'Soto')
+    await u.type(pestana.getByLabelText('Dirección'), 'Av. Libertador 1234')
     await u.type(pestana.getByLabelText('Correo'), 'pedro@duoc.cl')
     await u.type(pestana.getByLabelText('Contraseña'), 'pedro123')
     await u.click(pestana.getByRole('button', { name: 'Crear' }))
     expect(await screen.findByText('Usuario pedro@duoc.cl creado como Vendedor.')).toBeInTheDocument()
-    expect(llamadas.find((l) => l.metodo === 'POST').cuerpo).toEqual(jasmine.objectContaining({ rol: 'Vendedor' }))
+    expect(llamadas.find((l) => l.metodo === 'POST').cuerpo).toEqual(jasmine.objectContaining({
+      rol: 'Vendedor', run: '22222222-2', apellidos: 'Soto', direccion: 'Av. Libertador 1234',
+    }))
   })
 
   it('Stock crítico, Órdenes y Reportes cargan sus datos', async () => {
@@ -94,7 +99,7 @@ describe('<Admin /> como Vendedor (solo productos y órdenes)', () => {
     const fila = (await screen.findByText('Mousse de Chocolate')).closest('tr')
     expect(within(fila).getByText('Ver detalle')).toHaveAttribute('href', '/producto/5')
     expect(screen.queryByRole('button', { name: 'Editar' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Eliminar' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Eliminar/ })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Crear producto' })).toBeNull()
   })
 

@@ -97,14 +97,33 @@ describe('<ListaUsuarios />', () => {
     expect(alCambiarRol).toHaveBeenCalledWith(USUARIOS[1], 'Administrador')
   })
 
-  it('eliminar avisa con el usuario', async () => {
+  it('eliminar pide confirmación y luego avisa con el usuario', async () => {
     const usuario = userEvent.setup()
     const alEliminar = jasmine.createSpy()
     render(<ListaUsuarios usuarios={USUARIOS} idActual={1} alEliminar={alEliminar} />)
 
     await usuario.click(screen.getByRole('button', { name: 'Eliminar a ana@duoc.cl' }))
+    // Antes de eliminar pide confirmación: todavía no se llamó
+    expect(alEliminar).not.toHaveBeenCalled()
+    expect(screen.getByRole('dialog')).toHaveTextContent('al usuario ana@duoc.cl')
+    await usuario.click(screen.getByRole('button', { name: 'Sí, eliminar' }))
 
     expect(alEliminar).toHaveBeenCalledWith(USUARIOS[1])
+  })
+
+  it('si se cancela la confirmación, no elimina', async () => {
+    const usuario = userEvent.setup()
+    const alEliminar = jasmine.createSpy()
+    render(<ListaUsuarios usuarios={USUARIOS} idActual={1} alEliminar={alEliminar} />)
+    await usuario.click(screen.getByRole('button', { name: 'Eliminar a ana@duoc.cl' }))
+    await usuario.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(alEliminar).not.toHaveBeenCalled()
+  })
+
+  it('muestra el RUN y el nombre con apellidos', () => {
+    render(<ListaUsuarios usuarios={[{ ...USUARIOS[1], run: '12345678-5', apellidos: 'Pérez' }]} idActual={1} />)
+    expect(screen.getByText('12345678-5')).toBeInTheDocument()
+    expect(screen.getByText('Ana Pérez')).toBeInTheDocument()
   })
 
   it('el administrador con sesión no puede cambiarse el rol ni eliminarse a sí mismo', () => {

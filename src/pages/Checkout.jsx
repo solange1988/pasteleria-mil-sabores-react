@@ -11,6 +11,7 @@ import formatearPrecio from '../utils/formato.js'
 import { validarNombre, validarCorreo, validarRequerido } from '../utils/validaciones.js'
 import { useCarrito } from '../context/CarritoContext.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
+import { puedeComprar } from '../auth/permisos.js'
 
 const VALIDADORES = {
   nombre: validarNombre,
@@ -40,12 +41,16 @@ function ResumenTotales({ totales, etiquetaTotal }) {
 function Checkout() {
   const { carrito, vaciar } = useCarrito()
   const { usuario } = useSesion()
-  // Si el usuario inició sesión, sus datos se completan automáticamente
+  // Si el usuario inició sesión, sus datos (nombre, apellidos, dirección...) se completan automáticamente.
+  // Para cuentas antiguas sin apellidos, se separa el nombre completo.
   const [primerNombre = '', ...resto] = (usuario?.nombre ?? '').split(' ')
+  const tieneApellidos = Boolean(usuario?.apellidos)
   const form = useFormulario(
     {
-      nombre: primerNombre, apellidos: resto.join(' '), correo: usuario?.correo ?? '',
-      calle: '', departamento: '', region: usuario?.region ?? '', comuna: usuario?.comuna ?? '', indicaciones: '',
+      nombre: tieneApellidos ? usuario.nombre : primerNombre,
+      apellidos: tieneApellidos ? usuario.apellidos : resto.join(' '),
+      correo: usuario?.correo ?? '',
+      calle: usuario?.direccion ?? '', departamento: '', region: usuario?.region ?? '', comuna: usuario?.comuna ?? '', indicaciones: '',
     },
     VALIDADORES,
   )
@@ -85,6 +90,18 @@ function Checkout() {
     } finally {
       setEnviando(false)
     }
+  }
+
+  // El Vendedor no compra (el backend también lo rechaza con 403)
+  if (!puedeComprar(usuario)) {
+    return (
+      <Container as="section" className="py-5 text-center">
+        <h1>Compras no disponibles</h1>
+        <Alert variant="info" className="d-inline-block">
+          El vendedor solo consulta productos y órdenes; no puede comprar.
+        </Alert>
+      </Container>
+    )
   }
 
   if (resultado) {

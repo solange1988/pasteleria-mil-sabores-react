@@ -68,9 +68,9 @@ export function simularSinConexion() {
 
 // ---------- Datos de prueba ----------
 
-export const ADMIN = { id: 1, nombre: 'Administrador Pastelería', correo: 'admin@duoc.cl', rol: 'Administrador', fechaNacimiento: '', codigo: '', telefono: '', region: '', comuna: '' }
-export const VENDEDOR = { id: 2, nombre: 'Vendedor Pastelería', correo: 'vendedor@duoc.cl', rol: 'Vendedor', fechaNacimiento: '', codigo: '', telefono: '', region: '', comuna: '' }
-export const CLIENTE = { id: 3, nombre: 'Ana Pérez', correo: 'ana@duoc.cl', rol: 'Cliente', fechaNacimiento: '', codigo: '', telefono: '', region: '', comuna: '' }
+export const ADMIN = { id: 1, run: '11111111-1', nombre: 'Administrador', apellidos: 'Pastelería', correo: 'admin@duoc.cl', rol: 'Administrador', fechaNacimiento: '', codigo: '', telefono: '', region: '', comuna: '', direccion: 'Av. Libertador 1234' }
+export const VENDEDOR = { id: 2, run: '22222222-2', nombre: 'Vendedor', apellidos: 'Pastelería', correo: 'vendedor@duoc.cl', rol: 'Vendedor', fechaNacimiento: '', codigo: '', telefono: '', region: '', comuna: '', direccion: 'Av. Libertador 1234' }
+export const CLIENTE = { id: 3, run: '12345678-5', nombre: 'Ana', apellidos: 'Pérez', correo: 'ana@duoc.cl', rol: 'Cliente', fechaNacimiento: '', codigo: '', telefono: '', region: '', comuna: '', direccion: 'Serrano 333' }
 
 // Deja una sesión guardada como si el usuario ya hubiera iniciado sesión
 export function conSesion(usuario) {
@@ -83,31 +83,31 @@ export const respuestaLogin = (usuario) => ({ token: 'token-acceso', tokenRenova
 const CATEGORIAS = ['Tortas Cuadradas', 'Tortas Circulares', 'Postres Individuales', 'Sin Azúcar',
   'Pastelería Tradicional', 'Sin Gluten', 'Veganos', 'Tortas Especiales']
 
-// Los mismos 16 productos que carga el backend (DatosIniciales.java)
+// Los mismos 16 productos que carga el backend (DatosIniciales.java), con su código y stock crítico
 const BASE = [
-  [1, 'Torta Cuadrada de Chocolate', 0, 45000, null, 10, '/img/torta-chocolate.jpg'],
-  [2, 'Torta Cuadrada de Frutas', 0, 50000, 42500, 8, '/img/torta-frutas.jpg'],
-  [3, 'Torta Circular de Vainilla', 1, 40000, null, 6, '/img/torta-vainilla.jpg'],
-  [4, 'Torta Circular de Manjar', 1, 42000, 37800, 12, '/img/torta-manjar.jpg'],
-  [5, 'Mousse de Chocolate', 2, 5000, null, 30, '/img/mousse-chocolate.jpg'],
-  [6, 'Tiramisú Clásico', 2, 5500, null, 25, '/img/tiramisu.jpg'],
-  [7, 'Torta Sin Azúcar de Naranja', 3, 48000, null, 4, '/img/torta-naranja.jpg'],
-  [8, 'Cheesecake Sin Azúcar', 3, 47000, null, 0, '/img/cheesecake.jpg'],
-  [9, 'Empanada de Manzana', 4, 3000, 2400, 40, '/img/empanada-manzana.jpg'],
-  [10, 'Tarta de Santiago', 4, 6000, null, 15, '/img/tarta-santiago.jpg'],
-  [11, 'Brownie Sin Gluten', 5, 4000, null, 20, '/img/brownie.jpg'],
-  [12, 'Pan Sin Gluten', 5, 3500, 2800, 18, '/img/pan-sin-gluten.jpg'],
-  [13, 'Torta Vegana de Chocolate', 6, 50000, null, 5, '/img/torta-vegana.jpg'],
-  [14, 'Galletas Veganas de Avena', 6, 4500, 3600, 35, '/img/galletas-avena.jpg'],
-  [15, 'Torta Especial de Cumpleaños', 7, 55000, null, 7, '/img/torta-cumpleanos.jpg'],
-  [16, 'Torta Especial de Boda', 7, 60000, null, 3, '/img/torta-boda.jpg'],
+  [1, 'TC001', 'Torta Cuadrada de Chocolate', 0, 45000, null, 10, 3, '/img/torta-chocolate.jpg'],
+  [2, 'TC002', 'Torta Cuadrada de Frutas', 0, 50000, 42500, 8, 3, '/img/torta-frutas.jpg'],
+  [3, 'TT001', 'Torta Circular de Vainilla', 1, 40000, null, 6, 3, '/img/torta-vainilla.jpg'],
+  [4, 'TT002', 'Torta Circular de Manjar', 1, 42000, 37800, 12, 3, '/img/torta-manjar.jpg'],
+  [5, 'PI001', 'Mousse de Chocolate', 2, 5000, null, 30, 10, '/img/mousse-chocolate.jpg'],
+  [6, 'PI002', 'Tiramisú Clásico', 2, 5500, null, 25, 10, '/img/tiramisu.jpg'],
+  [7, 'PSA001', 'Torta Sin Azúcar de Naranja', 3, 48000, null, 4, 2, '/img/torta-naranja.jpg'],
+  [8, 'PSA002', 'Cheesecake Sin Azúcar', 3, 47000, null, 0, 2, '/img/cheesecake.jpg'],
+  [9, 'PT001', 'Empanada de Manzana', 4, 3000, 2400, 40, 10, '/img/empanada-manzana.jpg'],
+  [10, 'PT002', 'Tarta de Santiago', 4, 6000, null, 15, 5, '/img/tarta-santiago.jpg'],
+  [11, 'PG001', 'Brownie Sin Gluten', 5, 4000, null, 20, 5, '/img/brownie.jpg'],
+  [12, 'PG002', 'Pan Sin Gluten', 5, 3500, 2800, 18, 5, '/img/pan-sin-gluten.jpg'],
+  [13, 'PV001', 'Torta Vegana de Chocolate', 6, 50000, null, 5, 2, '/img/torta-vegana.jpg'],
+  [14, 'PV002', 'Galletas Veganas de Avena', 6, 4500, 3600, 35, 10, '/img/galletas-avena.jpg'],
+  [15, 'TE001', 'Torta Especial de Cumpleaños', 7, 55000, null, 7, 2, '/img/torta-cumpleanos.jpg'],
+  [16, 'TE002', 'Torta Especial de Boda', 7, 60000, null, 3, 1, '/img/torta-boda.jpg'],
 ]
 
 // Devuelve una copia nueva cada vez (así una prueba no afecta a otra)
 export function productosPrueba() {
-  return BASE.map(([id, nombre, cat, precio, precioOferta, stock, imagen]) => ({
-    id, nombre, categoria: CATEGORIAS[cat], categoriaId: cat + 1, precio, precioOferta, stock, imagen,
-    descripcion: `Descripción de ${nombre}`,
+  return BASE.map(([id, codigo, nombre, cat, precio, precioOferta, stock, stockCritico, imagen]) => ({
+    id, codigo, nombre, categoria: CATEGORIAS[cat], categoriaId: cat + 1, precio, precioOferta, stock,
+    stockCritico, critico: stock <= stockCritico, imagen, descripcion: `Descripción de ${nombre}`,
   }))
 }
 

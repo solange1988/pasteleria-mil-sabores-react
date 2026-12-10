@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderizarApp, ubicacion } from './rutas.js'
 import { leerSesion } from '../auth/sesion.js'
-import { simularApi, errorApi, conSesion, respuestaLogin, productosPrueba, ofertasDe, ADMIN, VENDEDOR, CLIENTE } from './apiFalsa.js'
+import { simularApi, errorApi, responder, conSesion, respuestaLogin, productosPrueba, ofertasDe, ADMIN, VENDEDOR, CLIENTE } from './apiFalsa.js'
 
 // Respuestas mínimas para que las páginas carguen
 const catalogo = () => {
@@ -102,20 +102,39 @@ describe('<App /> (sesión y restricciones de acceso)', () => {
     expect(leerSesion().usuario.correo).toBe('admin@duoc.cl')
   })
 
-  it('cerrar sesión borra la sesión guardada', async () => {
+  it('cerrar sesión borra la sesión guardada y pide al backend revocar el token de renovación', async () => {
     conSesion(CLIENTE)
-    simularApi({ ...catalogo(), 'GET /usuarios/perfil': CLIENTE })
+    const llamadas = simularApi({ ...catalogo(), 'GET /usuarios/perfil': CLIENTE, 'POST /auth/salir': responder(204) })
     renderizarApp('/')
     await userEvent.setup().click(await screen.findByRole('button', { name: 'Cerrar sesión' }))
     expect(leerSesion()).toBeNull()
+    expect(llamadas.find((l) => l.ruta === '/auth/salir').cuerpo).toEqual({ tokenRenovacion: 'token-renovacion' })
     expect(ubicacion()).toBe('/')
     expect(screen.getByText('Iniciar sesión')).toBeInTheDocument()
   })
 
   it('muestra el perfil del cliente con sus datos', async () => {
-    conSesion({ ...CLIENTE, nombre: 'Ana Pérez' })
+    conSesion(CLIENTE)
     simularApi({ ...catalogo(), 'GET /usuarios/perfil': CLIENTE })
     renderizarApp('/perfil')
-    expect(await screen.findByLabelText('Nombre completo')).toHaveValue('Ana Pérez')
+    expect(await screen.findByLabelText('Nombre')).toHaveValue('Ana')
+    expect(screen.getByLabelText('RUN')).toHaveValue('12345678-5')
+  })
+
+  it('el vendedor no ve el carrito ni los botones "Añadir al carrito"', async () => {
+    conSesion(VENDEDOR)
+    simularApi({ ...catalogo(), 'GET /usuarios/perfil': VENDEDOR })
+    renderizarApp('/productos')
+    expect(await screen.findByText('Mousse de Chocolate')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Añadir al carrito' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Carrito/ })).toBeNull()
+  })
+
+  it('el cliente sí ve el carrito y puede añadir productos', async () => {
+    conSesion(CLIENTE)
+    simularApi({ ...catalogo(), 'GET /usuarios/perfil': CLIENTE })
+    renderizarApp('/productos')
+    expect((await screen.findAllByRole('button', { name: 'Añadir al carrito' })).length).toBeGreaterThan(0)
+    expect(screen.getByRole('button', { name: /Carrito/ })).toBeInTheDocument()
   })
 })

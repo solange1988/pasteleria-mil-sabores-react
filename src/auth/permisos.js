@@ -14,6 +14,12 @@ export function puede(usuario, permiso) {
   return Boolean(usuario) && (PERMISOS[usuario.rol] ?? []).includes(permiso)
 }
 
+// Regla del caso: el Vendedor solo consulta productos y órdenes, no compra.
+// Visitantes, clientes y administradores sí pueden comprar. El backend también lo revisa (403).
+export function puedeComprar(usuario) {
+  return !usuario || usuario.rol !== 'Vendedor'
+}
+
 // A dónde llevar a cada usuario después de iniciar sesión
 export function paginaInicial(usuario) {
   return puede(usuario, 'panel') ? '/admin' : '/'

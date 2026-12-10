@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { Navbar, Nav, Container, Button, Badge } from 'react-bootstrap'
-import { puede } from '../auth/permisos.js'
+import { puede, puedeComprar } from '../auth/permisos.js'
 
 // Props:
 // - cantidadCarrito: número de unidades en el carrito
@@ -45,9 +45,12 @@ function Encabezado({ cantidadCarrito, usuario, alCerrarSesion }) {
                 <Button as={Link} to="/registro" variant="dark" size="sm">Registrarse</Button>
               </>
             )}
-            <Button as={Link} to="/carrito" variant="chocolate" size="sm">
-              🛒 Carrito <Badge bg="light" text="dark">{cantidadCarrito}</Badge>
-            </Button>
+            {/* El Vendedor no compra: no ve el carrito */}
+            {puedeComprar(usuario) && (
+              <Button as={Link} to="/carrito" variant="chocolate" size="sm">
+                🛒 Carrito <Badge bg="light" text="dark">{cantidadCarrito}</Badge>
+              </Button>
+            )}
           </div>
         </Navbar.Collapse>
       </Container>

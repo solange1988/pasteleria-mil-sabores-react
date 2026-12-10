@@ -13,8 +13,14 @@ const API_REGISTRO = () =>
   })
 
 async function llenar(usuario, extra = {}) {
-  const v = { nombre: 'Ana Pérez', correo: 'ana@duoc.cl', confirmarCorreo: 'ana@duoc.cl', contrasena: 'clave123', confirmarContrasena: 'clave123', ...extra }
-  await usuario.type(screen.getByLabelText('Nombre completo'), v.nombre)
+  const v = {
+    run: '12.345.678-5', nombre: 'Ana', apellidos: 'Pérez Soto', correo: 'ana@duoc.cl', confirmarCorreo: 'ana@duoc.cl',
+    contrasena: 'clave123', confirmarContrasena: 'clave123', direccion: 'Av. Collín 123', ...extra,
+  }
+  await usuario.type(screen.getByLabelText('RUN'), v.run)
+  await usuario.type(screen.getByLabelText('Nombre'), v.nombre)
+  await usuario.type(screen.getByLabelText('Apellidos'), v.apellidos)
+  await usuario.type(screen.getByLabelText('Dirección'), v.direccion)
   await usuario.type(screen.getByLabelText('Correo electrónico'), v.correo)
   await usuario.type(screen.getByLabelText('Confirmar correo'), v.confirmarCorreo)
   await usuario.type(screen.getByLabelText('Contraseña'), v.contrasena)
@@ -39,9 +45,12 @@ describe('<Registro /> (POST /api/v1/auth/registro)', () => {
     await usuario.click(screen.getByRole('button', { name: 'Registrar' }))
 
     expect(await screen.findByText(/¡Registro exitoso!/)).toBeInTheDocument()
-    expect(llamadas[0].cuerpo).toEqual(jasmine.objectContaining({ nombre: 'Ana Pérez', correo: 'ana@duoc.cl', contrasena: 'clave123' }))
+    expect(llamadas[0].cuerpo).toEqual(jasmine.objectContaining({
+      run: '12.345.678-5', nombre: 'Ana', apellidos: 'Pérez Soto', correo: 'ana@duoc.cl', contrasena: 'clave123',
+      direccion: 'Av. Collín 123',
+    }))
     expect(llamadas[0].cuerpo.confirmarContrasena).toBeUndefined()
-    expect(screen.getByLabelText('Nombre completo')).toHaveValue('') // el formulario se limpia
+    expect(screen.getByLabelText('Nombre')).toHaveValue('') // el formulario se limpia
   })
 
   it('un correo que no coincide con la confirmación se rechaza', async () => {
@@ -86,6 +95,36 @@ describe('<Registro /> (POST /api/v1/auth/registro)', () => {
     await usuario.type(screen.getByLabelText('Código promocional (opcional)'), 'INVENTADO')
     await usuario.click(screen.getByRole('button', { name: 'Registrar' }))
     expect(screen.getByText('El código promocional no es válido')).toBeInTheDocument()
+  })
+
+  it('un RUN con dígito verificador incorrecto se rechaza junto al campo y no llama al backend', async () => {
+    const llamadas = API_REGISTRO()
+    const usuario = userEvent.setup()
+    render(<Registro />)
+    await llenar(usuario, { run: '12345678-9' })
+    await usuario.click(screen.getByRole('button', { name: 'Registrar' }))
+    expect(screen.getByText('El dígito verificador no corresponde a este RUN')).toBeInTheDocument()
+    expect(screen.getByLabelText('RUN')).toHaveClass('is-invalid')
+    expect(llamadas.length).toBe(0)
+  })
+
+  it('apellidos y dirección son obligatorios', async () => {
+    const usuario = userEvent.setup()
+    render(<Registro />)
+    await usuario.click(screen.getByRole('button', { name: 'Registrar' }))
+    expect(screen.getByText('Los apellidos son obligatorios')).toBeInTheDocument()
+    expect(screen.getByText('La dirección es obligatoria')).toBeInTheDocument()
+    expect(screen.getByText('El RUN es obligatorio')).toBeInTheDocument()
+  })
+
+  it('si el backend rechaza un campo (400), el mensaje aparece junto a ese campo', async () => {
+    simularApi({ 'POST /auth/registro': responder(400, { run: 'El RUN no puede superar los 12 caracteres' }) })
+    const usuario = userEvent.setup()
+    render(<Registro />)
+    await llenar(usuario)
+    await usuario.click(screen.getByRole('button', { name: 'Registrar' }))
+    expect(await screen.findAllByText('El RUN no puede superar los 12 caracteres')).not.toHaveSize(0)
+    expect(screen.getByLabelText('RUN')).toHaveClass('is-invalid')
   })
 
   it('al elegir una región se cargan solo las comunas de esa región', async () => {

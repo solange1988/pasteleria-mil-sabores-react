@@ -4,12 +4,12 @@ import Catalogo from '../components/Catalogo.jsx'
 import Cargando from '../components/Cargando.jsx'
 import useCarga from '../hooks/useCarga.js'
 import { listarProductos } from '../data/productos.js'
-import { useCarrito } from '../context/CarritoContext.jsx'
+import { useAgregarAlCarrito } from '../context/CarritoContext.jsx'
 
 const IDS_DESTACADOS = [1, 4, 5, 10]
 
 function Inicio() {
-  const { agregar } = useCarrito()
+  const agregar = useAgregarAlCarrito() // undefined si es Vendedor
   // Los productos vienen del backend: GET /api/v1/productos
   const carga = useCarga(listarProductos, [])
 

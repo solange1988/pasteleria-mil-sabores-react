@@ -12,7 +12,7 @@
 //  4. Si la sesión cambia en otra pestaña, esta pestaña se actualiza (evento "storage").
 import { createContext, useContext, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { obtenerPerfil } from '../data/usuarios.js'
+import { obtenerPerfil, cerrarSesionServidor } from '../data/usuarios.js'
 import {
   leerSesion, guardarSesion, borrarSesion, actualizarUsuarioSesion, EVENTO_SESION_EXPIRADA, CLAVE_SESION,
 } from '../auth/sesion.js'
@@ -63,7 +63,10 @@ export function SesionProvider({ children }) {
     navegar(paginaInicial(respuesta.usuario)) // Administrador y Vendedor van al panel; Cliente a la tienda
   }
 
+  // Avisa al backend para que revoque el token de renovación (si falla, igual se cierra en el navegador)
   function cerrar() {
+    const tokenRenovacion = leerSesion()?.tokenRenovacion
+    if (tokenRenovacion) cerrarSesionServidor(tokenRenovacion).catch(() => {})
     borrarSesion()
     setUsuario(null)
     navegar('/')

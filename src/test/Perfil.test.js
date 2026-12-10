@@ -29,7 +29,10 @@ describe('<Perfil /> (GET /boletas/mias y PUT /usuarios/perfil)', () => {
     API_PERFIL()
     abrirPerfil(ana({ telefono: '+56911112222' }))
     expect(screen.getByText('ana@duoc.cl')).toBeInTheDocument()
-    expect(screen.getByLabelText('Nombre completo')).toHaveValue('Ana Pérez')
+    expect(screen.getByLabelText('Nombre')).toHaveValue('Ana')
+    expect(screen.getByLabelText('Apellidos')).toHaveValue('Pérez')
+    expect(screen.getByLabelText('RUN')).toHaveValue('12345678-5')
+    expect(screen.getByLabelText('Dirección')).toHaveValue('Serrano 333')
     expect(screen.getByLabelText('Teléfono (opcional)')).toHaveValue('+56911112222')
   })
 
@@ -38,25 +41,32 @@ describe('<Perfil /> (GET /boletas/mias y PUT /usuarios/perfil)', () => {
     const usuario = userEvent.setup()
     abrirPerfil(ana())
 
-    await usuario.clear(screen.getByLabelText('Nombre completo'))
-    await usuario.type(screen.getByLabelText('Nombre completo'), 'Ana Gómez')
+    await usuario.clear(screen.getByLabelText('Apellidos'))
+    await usuario.type(screen.getByLabelText('Apellidos'), 'Gómez Rojas')
+    await usuario.clear(screen.getByLabelText('Dirección'))
+    await usuario.type(screen.getByLabelText('Dirección'), 'Av. Collín 456')
     await usuario.click(screen.getByRole('button', { name: 'Guardar cambios' }))
 
     expect(await screen.findByText('Tus datos se actualizaron correctamente.')).toBeInTheDocument()
-    expect(leerSesion().usuario.nombre).toBe('Ana Gómez') // la sesión quedó actualizada
-    expect(llamadas.find((l) => l.metodo === 'PUT').cuerpo.nombre).toBe('Ana Gómez')
+    expect(leerSesion().usuario.apellidos).toBe('Gómez Rojas') // la sesión quedó actualizada
+    expect(llamadas.find((l) => l.metodo === 'PUT').cuerpo).toEqual(jasmine.objectContaining({
+      run: '12345678-5', apellidos: 'Gómez Rojas', direccion: 'Av. Collín 456',
+    }))
   })
 
-  it('un nombre inválido no se envía y muestra el error', async () => {
+  it('un nombre vacío o un RUN inválido no se envían y muestran el error junto al campo', async () => {
     const llamadas = API_PERFIL()
     const usuario = userEvent.setup()
     abrirPerfil(ana())
 
-    await usuario.clear(screen.getByLabelText('Nombre completo'))
+    await usuario.clear(screen.getByLabelText('Nombre'))
+    await usuario.clear(screen.getByLabelText('RUN'))
+    await usuario.type(screen.getByLabelText('RUN'), '12345678-0')
     await usuario.click(screen.getByRole('button', { name: 'Guardar cambios' }))
 
-    expect(screen.getAllByRole('alert').length).toBeGreaterThan(0)
-    expect(leerSesion().usuario.nombre).toBe('Ana Pérez')
+    expect(screen.getByText('El nombre es obligatorio')).toBeInTheDocument()
+    expect(screen.getByText('El dígito verificador no corresponde a este RUN')).toBeInTheDocument()
+    expect(leerSesion().usuario.nombre).toBe('Ana')
     expect(llamadas.some((l) => l.metodo === 'PUT')).toBeFalse()
   })
 

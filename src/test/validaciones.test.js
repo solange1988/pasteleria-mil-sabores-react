@@ -1,4 +1,9 @@
 import {
+  validarRun,
+  digitoVerificadorRun,
+  validarApellidos,
+  validarDireccion,
+  validarCodigoProducto,
   validarCorreoPermitido,
   validarContrasena,
   validarConfirmacion,
@@ -65,5 +70,40 @@ describe('validarNumeroPositivo', () => {
     expect(validarNumeroPositivo('2.5').valido).toBe(false)
     expect(validarNumeroPositivo('abc').valido).toBe(false)
     expect(validarNumeroPositivo('0').valido).toBe(true)
+  })
+})
+
+describe('validaciones nuevas: RUN, apellidos, dirección y código de producto', () => {
+  it('RUN: acepta el formato con puntos, sin puntos y sin guion si el dígito verificador es correcto', () => {
+    expect(validarRun('12.345.678-5').valido).toBe(true)
+    expect(validarRun('12345678-5').valido).toBe(true)
+    expect(validarRun('123456785').valido).toBe(true)
+    expect(validarRun('10000013-k').valido).toBe(true)
+  })
+
+  it('RUN: rechaza vacío, formato incorrecto y dígito verificador que no corresponde', () => {
+    expect(validarRun('').mensaje).toBe('El RUN es obligatorio')
+    expect(validarRun('abc').mensaje).toMatch(/Formato no válido/)
+    expect(validarRun('12345678-9').mensaje).toBe('El dígito verificador no corresponde a este RUN')
+  })
+
+  it('el dígito verificador se calcula con módulo 11', () => {
+    expect(digitoVerificadorRun('12345678')).toBe('5')
+    expect(digitoVerificadorRun('19876543')).toBe('0')
+    expect(digitoVerificadorRun('10000013')).toBe('K')
+  })
+
+  it('apellidos y dirección son obligatorios', () => {
+    expect(validarApellidos('').valido).toBe(false)
+    expect(validarApellidos('Pérez 2').valido).toBe(false)
+    expect(validarApellidos('Pérez Soto').valido).toBe(true)
+    expect(validarDireccion('').valido).toBe(false)
+    expect(validarDireccion('Av. Collín 123').valido).toBe(true)
+  })
+
+  it('código de producto: 3 a 20 letras, números o guiones', () => {
+    expect(validarCodigoProducto('TC001').valido).toBe(true)
+    expect(validarCodigoProducto('').valido).toBe(false)
+    expect(validarCodigoProducto('TC 001').valido).toBe(false)
   })
 })

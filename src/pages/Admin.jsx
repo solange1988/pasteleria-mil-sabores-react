@@ -68,11 +68,11 @@ function StockCritico() {
           <Alert variant="success">No hay productos con stock crítico.</Alert>
         ) : (
           <Table responsive hover className="align-middle bg-white">
-            <thead><tr><th>ID</th><th>Producto</th><th>Categoría</th><th>Stock</th></tr></thead>
+            <thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Stock</th><th>Stock crítico</th></tr></thead>
             <tbody>
               {criticos.map((p) => (
                 <tr key={p.id}>
-                  <td>{p.id}</td>
+                  <td>{p.codigo}</td>
                   <td>{p.nombre}</td>
                   <td>{p.categoria}</td>
                   <td>
@@ -80,6 +80,7 @@ function StockCritico() {
                       {p.stock === 0 ? 'Sin stock' : p.stock}
                     </Badge>
                   </td>
+                  <td>{p.stockCritico}</td>
                 </tr>
               ))}
             </tbody>

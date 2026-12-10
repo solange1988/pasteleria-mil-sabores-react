@@ -5,13 +5,13 @@ import Cargando from '../components/Cargando.jsx'
 import useCarga from '../hooks/useCarga.js'
 import { listarProductos, categoriasDe } from '../data/productos.js'
 import { crearSlug } from '../utils/formato.js'
-import { useCarrito } from '../context/CarritoContext.jsx'
+import { useAgregarAlCarrito } from '../context/CarritoContext.jsx'
 
 // Ruta /categorias: muestra todas las categorías.
 // Ruta /categorias/:slug: muestra los productos de esa categoría (/categorias/tortas-cuadradas).
 function Categorias() {
   const { slug } = useParams()
-  const { agregar } = useCarrito()
+  const agregar = useAgregarAlCarrito() // undefined si es Vendedor
   const carga = useCarga(listarProductos, [])
   return (
     <Cargando carga={carga}>

@@ -5,14 +5,16 @@ import { precioVigente } from '../utils/carrito.js'
 
 // Props:
 // - producto: { id, nombre, categoria, precio, precioOferta, stock, imagen }
-// - alAgregar: función que se llama con el producto al presionar "Añadir al carrito"
+// - alAgregar: función que se llama con el producto al presionar "Añadir al carrito".
+//   Si no viene (por ejemplo, para el Vendedor, que no compra), el botón no se muestra.
+// Cada tarjeta es un <article>: contenido independiente dentro del catálogo (HTML5 semántico).
 function TarjetaProducto({ producto, alAgregar }) {
   const { id, nombre, categoria, precio, stock, imagen } = producto
   const agotado = stock === 0
   const oferta = porcentajeOferta(precio, producto.precioOferta)
 
   return (
-    <Card className="h-100 shadow-sm border-0 position-relative">
+    <Card as="article" className="h-100 shadow-sm border-0 position-relative">
       {oferta > 0 && (
         <Badge bg="danger" className="position-absolute top-0 end-0 m-2 fs-6">-{oferta}%</Badge>
       )}
@@ -31,14 +33,16 @@ function TarjetaProducto({ producto, alAgregar }) {
         <Card.Text className={agotado ? 'text-danger small' : 'text-success small'}>
           {agotado ? 'Sin stock' : `Quedan ${stock} unidades`}
         </Card.Text>
-        <Button
-          variant="chocolate"
-          className="mt-auto"
-          disabled={agotado}
-          onClick={() => alAgregar(producto)}
-        >
-          Añadir al carrito
-        </Button>
+        {alAgregar && (
+          <Button
+            variant="chocolate"
+            className="mt-auto"
+            disabled={agotado}
+            onClick={() => alAgregar(producto)}
+          >
+            Añadir al carrito
+          </Button>
+        )}
       </Card.Body>
     </Card>
   )

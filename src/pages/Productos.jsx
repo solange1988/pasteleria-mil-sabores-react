@@ -4,11 +4,11 @@ import Catalogo from '../components/Catalogo.jsx'
 import Cargando from '../components/Cargando.jsx'
 import useCarga from '../hooks/useCarga.js'
 import { listarProductos, categoriasDe } from '../data/productos.js'
-import { useCarrito } from '../context/CarritoContext.jsx'
+import { useAgregarAlCarrito } from '../context/CarritoContext.jsx'
 
 // Catálogo con buscador y filtro por categoría (estado local del componente)
 function Productos() {
-  const { agregar } = useCarrito()
+  const agregar = useAgregarAlCarrito() // undefined si es Vendedor
   const [busqueda, setBusqueda] = useState('')
   const [categoria, setCategoria] = useState('')
 
