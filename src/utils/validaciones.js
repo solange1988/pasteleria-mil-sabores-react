@@ -11,6 +11,13 @@ const SOLO_LETRAS = /^[A-Za-záéíóúÁÉÍÓÚñÑ\s]+$/
 
 // ---------- Login y registro ----------
 
+// Sugerencias para el campo de correo: al escribir "ana" propone ana@duoc.cl, ana@profesor.duoc.cl y ana@gmail.com
+export const DOMINIOS_SUGERIDOS = ['duoc.cl', 'profesor.duoc.cl', 'gmail.com']
+export function sugerirCorreos(valor = '') {
+  const usuario = String(valor).split('@')[0].trim()
+  return usuario ? DOMINIOS_SUGERIDOS.map((dominio) => `${usuario}@${dominio}`) : []
+}
+
 export function validarCorreoPermitido(valor) {
   const texto = valor.trim()
   if (texto === '') return error('El correo es obligatorio')

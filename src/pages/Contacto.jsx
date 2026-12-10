@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Container, Card, Form, Button, Alert } from 'react-bootstrap'
 import CampoTexto from '../components/CampoTexto.jsx'
 import useFormulario from '../hooks/useFormulario.js'
-import { validarNombre, validarCorreo, validarMensaje } from '../utils/validaciones.js'
+import { validarNombre, validarCorreo, validarMensaje, sugerirCorreos } from '../utils/validaciones.js'
 
 const VALIDADORES = { nombre: validarNombre, correo: validarCorreo, mensaje: validarMensaje }
 
@@ -25,7 +25,7 @@ function Contacto() {
         {enviado && <Alert variant="success">¡Gracias por tu mensaje! Te responderemos pronto.</Alert>}
         <Form noValidate onSubmit={enviar}>
           <CampoTexto etiqueta="Nombre completo" name="nombre" form={form} autoComplete="name" />
-          <CampoTexto etiqueta="Correo electrónico" name="correo" type="email" form={form} autoComplete="email" />
+          <CampoTexto etiqueta="Correo electrónico" name="correo" type="email" form={form} autoComplete="email" sugerencias={sugerirCorreos} />
           <Form.Group className="mb-3" controlId="asunto">
             <Form.Label className="fw-bold">Asunto</Form.Label>
             <Form.Select name="asunto" value={form.valores.asunto} onChange={form.cambiar}>
@@ -34,7 +34,7 @@ function Contacto() {
               <option value="reclamo">Reclamo o sugerencia</option>
             </Form.Select>
           </Form.Group>
-          <CampoTexto etiqueta="Mensaje" name="mensaje" as="textarea" rows={5} form={form} />
+          <CampoTexto etiqueta="Mensaje" name="mensaje" as="textarea" rows={5} form={form} autoComplete="off" />
           <Button type="submit" variant="chocolate" className="w-100">Enviar mensaje</Button>
         </Form>
       </Card>

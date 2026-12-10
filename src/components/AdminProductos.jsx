@@ -11,6 +11,7 @@ import {
   crearProducto,
   actualizarProducto,
   eliminarProducto,
+  categoriasDe,
 } from '../data/productos.js'
 import formatearPrecio from '../utils/formato.js'
 import {
@@ -46,6 +47,8 @@ function AdminProductos({ editable = true }) {
   const [error, setError] = useState('')
   const [porEliminar, setPorEliminar] = useState(null) // producto que espera confirmación
   const form = useFormulario(VACIO, VALIDADORES)
+  // Sugerencias del campo Categoría: las categorías que ya existen
+  const categorias = categoriasDe(carga.datos ?? [])
 
   // POST /api/v1/productos (crear) o PUT /api/v1/productos/{id} (editar)
   async function guardar(evento) {
@@ -161,15 +164,16 @@ function AdminProductos({ editable = true }) {
           <h2 className="fs-4">{editandoId ? `Editar producto #${editandoId}` : 'Nuevo producto'}</h2>
           {error && <Alert variant="danger">{error}</Alert>}
           <Form noValidate onSubmit={guardar}>
-            <CampoTexto etiqueta="Código" name="codigo" form={form} placeholder="Ej: TC001" />
-            <CampoTexto etiqueta="Nombre" name="nombre" form={form} />
-            <CampoTexto etiqueta="Categoría" name="categoria" form={form} />
-            <CampoTexto etiqueta="Precio" name="precio" type="number" min="0" form={form} />
-            <CampoTexto etiqueta="Precio de oferta (opcional)" name="precioOferta" type="number" min="0" form={form} />
-            <CampoTexto etiqueta="Stock" name="stock" type="number" min="0" form={form} />
-            <CampoTexto etiqueta="Stock crítico (aviso cuando el stock llega a este número)" name="stockCritico" type="number" min="0" form={form} />
-            <CampoTexto etiqueta="Imagen (ruta)" name="imagen" form={form} />
-            <CampoTexto etiqueta="Descripción" name="descripcion" as="textarea" rows={3} form={form} />
+            <CampoTexto etiqueta="Código" name="codigo" form={form} placeholder="Ej: TC001" autoComplete="off" maxLength={20} />
+            <CampoTexto etiqueta="Nombre" name="nombre" form={form} autoComplete="off" maxLength={100} />
+            <CampoTexto etiqueta="Categoría" name="categoria" form={form} autoComplete="off"
+              sugerencias={categorias} ayuda="Elige una existente o escribe una nueva." />
+            <CampoTexto etiqueta="Precio" name="precio" type="number" min="0" form={form} autoComplete="off" />
+            <CampoTexto etiqueta="Precio de oferta (opcional)" name="precioOferta" type="number" min="0" form={form} autoComplete="off" />
+            <CampoTexto etiqueta="Stock" name="stock" type="number" min="0" form={form} autoComplete="off" />
+            <CampoTexto etiqueta="Stock crítico (aviso cuando el stock llega a este número)" name="stockCritico" type="number" min="0" form={form} autoComplete="off" />
+            <CampoTexto etiqueta="Imagen (ruta)" name="imagen" form={form} autoComplete="off" />
+            <CampoTexto etiqueta="Descripción" name="descripcion" as="textarea" rows={3} form={form} autoComplete="off" maxLength={500} />
             <div className="d-flex gap-2">
               <Button type="submit" variant="chocolate">{editandoId ? 'Guardar cambios' : 'Crear producto'}</Button>
               {editandoId && <Button variant="secondary" onClick={cancelar}>Cancelar</Button>}

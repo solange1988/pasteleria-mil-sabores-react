@@ -8,7 +8,7 @@ import useFormulario from '../hooks/useFormulario.js'
 import { crearOrden, RECHAZADA } from '../data/ordenes.js'
 import { calcularTotales } from '../utils/descuentos.js'
 import formatearPrecio from '../utils/formato.js'
-import { validarNombre, validarCorreo, validarRequerido } from '../utils/validaciones.js'
+import { validarNombre, validarCorreo, validarRequerido, sugerirCorreos } from '../utils/validaciones.js'
 import { useCarrito } from '../context/CarritoContext.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
 import { puedeComprar } from '../auth/permisos.js'
@@ -159,12 +159,12 @@ function Checkout() {
             <Col sm={6}><CampoTexto etiqueta="Nombre" name="nombre" form={form} autoComplete="given-name" /></Col>
             <Col sm={6}><CampoTexto etiqueta="Apellidos" name="apellidos" form={form} autoComplete="family-name" /></Col>
           </Row>
-          <CampoTexto etiqueta="Correo" name="correo" type="email" form={form} autoComplete="email" />
+          <CampoTexto etiqueta="Correo" name="correo" type="email" form={form} autoComplete="email" sugerencias={sugerirCorreos} />
 
           <h2 className="fs-4 mt-3">Dirección de entrega</h2>
           <Row>
             <Col sm={8}><CampoTexto etiqueta="Calle" name="calle" form={form} autoComplete="street-address" /></Col>
-            <Col sm={4}><CampoTexto etiqueta="Departamento (opcional)" name="departamento" form={form} placeholder="Ej: 603" /></Col>
+            <Col sm={4}><CampoTexto etiqueta="Departamento (opcional)" name="departamento" form={form} placeholder="Ej: 603" autoComplete="address-line2" /></Col>
           </Row>
           <CamposRegion form={form} />
           <CampoTexto

@@ -1,5 +1,5 @@
 import { api, URL_API, ErrorApi, clienteHttp } from '../api/cliente.js'
-import { leerSesion, EVENTO_SESION_EXPIRADA } from '../auth/sesion.js'
+import { leerSesion, guardarSesion, EVENTO_SESION_EXPIRADA } from '../auth/sesion.js'
 import { simularApi, simularSinConexion, responder, errorApi, conSesion, CLIENTE } from './apiFalsa.js'
 
 describe('api/cliente.js (comunicación con el backend)', () => {
@@ -105,6 +105,26 @@ describe('api/cliente.js (renovación del token JWT)', () => {
 
     expect(leerSesion()).toBeNull()
     expect(alExpirar).toHaveBeenCalledTimes(1)
+    window.removeEventListener(EVENTO_SESION_EXPIRADA, alExpirar)
+  })
+
+  it('si mientras tanto se inició otra sesión, una petición antigua que falla no la borra', async () => {
+    conSesion(CLIENTE)
+    const alExpirar = jasmine.createSpy()
+    window.addEventListener(EVENTO_SESION_EXPIRADA, alExpirar)
+    simularApi({
+      'GET /boletas/mias': errorApi(401, 'token vencido'),
+      'POST /auth/renovar': () => {
+        // Mientras se intentaba renovar, el usuario volvió a iniciar sesión (token nuevo)
+        guardarSesion({ token: 'token-nuevo', tokenRenovacion: 'renovacion-nueva', usuario: CLIENTE })
+        return errorApi(401, 'expiró')
+      },
+    })
+
+    await expectAsync(api('/boletas/mias')).toBeRejectedWith(jasmine.objectContaining({ estado: 401 }))
+
+    expect(leerSesion().token).toBe('token-nuevo')
+    expect(alExpirar).not.toHaveBeenCalled()
     window.removeEventListener(EVENTO_SESION_EXPIRADA, alExpirar)
   })
 })

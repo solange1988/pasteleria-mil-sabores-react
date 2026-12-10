@@ -4,7 +4,7 @@ import { Container, Card, Form, Button, Alert } from 'react-bootstrap'
 import CampoTexto from '../components/CampoTexto.jsx'
 import useFormulario from '../hooks/useFormulario.js'
 import { iniciarSesion } from '../data/usuarios.js'
-import { validarCorreoPermitido, validarContrasena } from '../utils/validaciones.js'
+import { validarCorreoPermitido, validarContrasena, sugerirCorreos } from '../utils/validaciones.js'
 import { useSesion } from '../context/SesionContext.jsx'
 
 const VALIDADORES = {
@@ -46,7 +46,8 @@ function Login() {
         {aviso && <Alert variant="warning">{aviso}</Alert>}
         {errorCredenciales && <Alert variant="danger">{errorCredenciales}</Alert>}
         <Form noValidate onSubmit={enviar}>
-          <CampoTexto etiqueta="Correo" name="correo" type="email" form={form} maxLength={100} autoComplete="email" />
+          <CampoTexto etiqueta="Correo" name="correo" type="email" form={form} maxLength={100} autoComplete="email"
+            sugerencias={sugerirCorreos} />
           <CampoTexto etiqueta="Contraseña" name="contrasena" type="password" form={form} autoComplete="current-password" />
           <Button type="submit" variant="chocolate" className="w-100" disabled={enviando}>
             {enviando ? 'Ingresando...' : 'Iniciar sesión'}

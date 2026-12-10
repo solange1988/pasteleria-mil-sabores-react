@@ -71,8 +71,14 @@ clienteHttp.interceptors.response.use(
         // Se repite la petición original; el interceptor de petición pone el token nuevo
         return clienteHttp.request({ ...config, esReintento: true })
       }
-      borrarSesion()
-      window.dispatchEvent(new Event(EVENTO_SESION_EXPIRADA))
+      // Solo se cierra la sesión si sigue siendo la misma con la que se hizo la petición:
+      // si mientras tanto el usuario inició sesión de nuevo (por ejemplo en otra pestaña), no se toca.
+      const tokenUsado = String(config.headers.Authorization).replace('Bearer ', '')
+      const actual = leerSesion()
+      if (!actual || actual.token === tokenUsado) {
+        borrarSesion()
+        window.dispatchEvent(new Event(EVENTO_SESION_EXPIRADA))
+      }
     }
     return Promise.reject(error)
   },

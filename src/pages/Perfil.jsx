@@ -80,11 +80,12 @@ function Perfil() {
             {error && <Alert variant="danger">{error}</Alert>}
             <p className="mb-3"><strong>Correo:</strong> {usuario.correo}</p>
             <Form noValidate onSubmit={enviar}>
-              <CampoTexto etiqueta="RUN" name="run" form={form} placeholder="Ej: 12345678-5" />
+              <CampoTexto etiqueta="RUN" name="run" form={form} placeholder="Ej: 12345678-5" autoComplete="off" maxLength={12}
+                  ayuda="Sin puntos y con guion. Se revisa el dígito verificador." />
               <CampoTexto etiqueta="Nombre" name="nombre" form={form} autoComplete="given-name" />
               <CampoTexto etiqueta="Apellidos" name="apellidos" form={form} autoComplete="family-name" />
-              <CampoTexto etiqueta="Fecha de nacimiento" name="fechaNacimiento" type="date" form={form} />
-              <CampoTexto etiqueta="Código promocional (opcional)" name="codigo" form={form} />
+              <CampoTexto etiqueta="Fecha de nacimiento" name="fechaNacimiento" type="date" form={form} autoComplete="bday" />
+              <CampoTexto etiqueta="Código promocional (opcional)" name="codigo" form={form} autoComplete="off" sugerencias={['FELICES50']} />
               <CampoTexto etiqueta="Teléfono (opcional)" name="telefono" type="tel" form={form} autoComplete="tel" />
               <CamposRegion form={form} />
               <CampoTexto etiqueta="Dirección" name="direccion" form={form} autoComplete="street-address" />

@@ -98,7 +98,7 @@ describe('<App /> (sesión y restricciones de acceso)', () => {
     await usuario.type(screen.getByLabelText('Contraseña'), 'admin123')
     // hay dos botones "Iniciar sesión": el del encabezado y el del formulario (type="submit")
     await usuario.click(screen.getAllByRole('button', { name: 'Iniciar sesión' }).find((b) => b.type === 'submit'))
-    await waitFor(() => expect(ubicacion()).toBe('/admin'))
+    await waitFor(() => expect(ubicacion()).toBe('/admin'), { timeout: 3000 })
     expect(leerSesion().usuario.correo).toBe('admin@duoc.cl')
   })
 

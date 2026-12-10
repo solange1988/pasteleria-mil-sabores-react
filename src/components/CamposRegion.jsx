@@ -17,7 +17,7 @@ function CamposRegion({ form }) {
       <Col sm={6}>
         <Form.Group className="mb-3" controlId="region">
           <Form.Label className="fw-bold">Región</Form.Label>
-          <Form.Select name="region" value={valores.region} onChange={cambiarRegion} isInvalid={Boolean(errores.region)}>
+          <Form.Select name="region" autoComplete="address-level1" value={valores.region} onChange={cambiarRegion} isInvalid={Boolean(errores.region)}>
             <option value="">-- Seleccione la región --</option>
             {Object.keys(regiones).map((r) => (
               <option key={r} value={r}>{r}</option>
@@ -29,7 +29,7 @@ function CamposRegion({ form }) {
       <Col sm={6}>
         <Form.Group className="mb-3" controlId="comuna">
           <Form.Label className="fw-bold">Comuna</Form.Label>
-          <Form.Select name="comuna" value={valores.comuna} onChange={form.cambiar} isInvalid={Boolean(errores.comuna)}>
+          <Form.Select name="comuna" autoComplete="address-level2" value={valores.comuna} onChange={form.cambiar} isInvalid={Boolean(errores.comuna)}>
             <option value="">-- Seleccione la comuna --</option>
             {(regiones[valores.region] ?? []).map((c) => (
               <option key={c} value={c}>{c}</option>
